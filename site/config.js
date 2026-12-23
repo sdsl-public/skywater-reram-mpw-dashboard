@@ -3,8 +3,8 @@ window.DASHBOARD_CONFIG = Object.freeze({
   repository: 'sdsl-public/skywater-reram-mpw-dashboard',
   title: 'SkyWater ReRAM MPW',
   timezone: 'Asia/Seoul',
-  // Header Google Drive button. Replace with your project's Drive folder URL.
-  // Use null to hide the button. This URL is public; Drive permissions are separate.
+  // Fallback Drive URL; Actions Repository Variable GOOGLE_DRIVE_URL takes priority.
+  // Set variable OFF to hide the button. Without a variable, use this public fallback (null hides it).
   googleDriveUrl: 'https://drive.google.com/drive/folders/1MBKVo-5BDSqVrxOR_9UZJvSHJ8kF_3ux?usp=sharing',
   // Public team members: {name: 'Name', role: 'Role'}. Leave empty until confirmed.
   projectTeam: [

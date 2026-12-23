@@ -6,22 +6,27 @@
 - 디자인 예시: https://sdsl-public.github.io/skywater-reram-mpw-dashboard/?demo=1
 - 업무 등록: https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/new?template=task.yml
 
-## 상단 Google Drive 버튼 설정
+## 상단 Google Drive 버튼 설정 (Repository Variables)
 
-상단 GitHub 버튼 바로 오른쪽의 **Google Drive** 버튼은 같은 디자인으로 표시됩니다.
-[`site/config.js`](site/config.js)의 `googleDriveUrl` 한 줄만 변경하면 됩니다.
+상단 **Google Drive** 버튼의 주소는 GitHub 저장소 설정 화면에서 관리합니다.
+파일을 편집하거나 다시 업로드할 필요가 없습니다.
 
-```javascript
-googleDriveUrl: 'https://drive.google.com/',
-```
+1. 해당 프로젝트 저장소의 **Settings → Secrets and variables → Actions → Variables** 탭으로 이동합니다.
+2. **New repository variable**을 눌러 Name에 `GOOGLE_DRIVE_URL`을 입력합니다.
+3. Value에 프로젝트 Google Drive 폴더의 HTTPS 주소를 입력하고 **Add variable**을 누릅니다.
+4. 이후 주소 변경은 같은 Variables 탭에서 `GOOGLE_DRIVE_URL`의 편집 버튼을 이용합니다.
+5. 바로 반영하려면 **Actions → Publish public dashboard → Run workflow → Run workflow (main)**을 실행합니다.
 
-기본값은 Google Drive 홈입니다. 프로젝트 공유 폴더를 사용하려면 해당 폴더의 링크로 바꾸세요
-(예: `https://drive.google.com/drive/folders/YOUR_FOLDER_ID`).
-`null` 또는 빈 문자열이면 버튼을 숨깁니다. 유효한 HTTPS Google Drive 주소만 연결합니다.
-커밋 후 자동 배포되며 새 탭에서 열립니다.
+예시 값: `https://drive.google.com/drive/folders/YOUR_FOLDER_ID`
 
-**주의:** 이 주소는 공개 대시보드 소스에서 누구나 볼 수 있습니다.
-Drive 문서의 열람 권한은 Google Drive 자체 공유 설정을 따르며, 이 버튼은 권한을 변경하거나 문서를 가져오지 않습니다.
+- 등록한 변수는 배포 시 `site/config.js`의 기존 `googleDriveUrl`보다 우선합니다.
+- 변수가 없거나 비어 있으면 기존 `googleDriveUrl`을 유지합니다. 변수에 `OFF`를 입력하면 버튼을 숨깁니다.
+- HTTPS `drive.google.com` 주소만 허용하며 잘못된 값은 배포를 중단합니다. 기존 공개 페이지는 유지됩니다.
+- 변수 변경만으로는 자동 실행되지 않습니다. 수동 실행, 다른 정상 배포 이벤트 또는 기존 6시간 주기의 자동 배포 시 적용됩니다.
+- 변수는 배포 파일에만 반영되며 원본 설정 파일을 수정하지 않습니다. 설정 파일의 콘텐츠 해시를 이용해 브라우저 캐시를 구분합니다.
+
+**주의:** 변수에 입력한 URL은 공개 페이지의 설정 파일에 포함되므로 누구나 볼 수 있습니다.
+Google Drive의 실제 문서 열람 권한은 Drive 자체 공유 설정을 따릅니다. 비밀번호, 토큰, 비공개 링크를 입력하지 마세요.
 
 ## 주요 웹사이트 링크 관리
 

@@ -4,7 +4,9 @@ from datetime import datetime, timedelta, timezone
 from html import escape as html_escape
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
+import hashlib
+import os
 import json
 import re
 import shutil
@@ -266,6 +268,53 @@ def report_items():
         for item in collect_reports()[:8]
     ]
 
+def apply_google_drive_variable(config_path: Path) -> None:
+    """Apply the public Actions variable to the build copy, never to source."""
+    raw = os.environ.get("GOOGLE_DRIVE_URL", "").strip()
+    if not raw:
+        return
+    if raw.lower() == "off":
+        value = None
+    else:
+        try:
+            url = urlsplit(raw)
+            valid = (
+                url.scheme == "https"
+                and url.netloc.lower() in {"drive.google.com", "drive.google.com:443"}
+                and not re.search(r"[\s\x00-\x1f\x7f\\]", raw)
+            )
+        except ValueError:
+            valid = False
+        if not valid:
+            raise RuntimeError(
+                "GOOGLE_DRIVE_URL must be an HTTPS drive.google.com URL or OFF."
+            )
+        value = raw
+    # JSON serialization treats the variable as data, never as executable code.
+    encoded = json.dumps(value, ensure_ascii=True).replace("<", "\\u003c")
+    original = config_path.read_text(encoding="utf-8")
+    config_path.write_text(
+        original + "\n// Public Repository Variable override (build only).\n"
+        + "window.DASHBOARD_CONFIG = Object.freeze({"
+        + "...window.DASHBOARD_CONFIG, googleDriveUrl: " + encoded + "});\n",
+        encoding="utf-8",
+    )
+
+
+def version_config_asset(destination: Path) -> None:
+    """Use a content-based URL so updated repository variables bypass old caches."""
+    digest = hashlib.sha256((destination / "config.js").read_bytes()).hexdigest()
+    index = destination / "index.html"
+    html, count = re.subn(
+        r'src="\./config\.js(?:\?[^"]*)?"',
+        f'src="./config.js?v={digest[:16]}"',
+        index.read_text(encoding="utf-8"),
+    )
+    if count != 1:
+        raise RuntimeError("Expected one config.js script in index.html")
+    index.write_text(html, encoding="utf-8")
+
+
 def main() -> None:
     source = ROOT / "site"
     destination = ROOT / "_site"
@@ -286,6 +335,8 @@ def main() -> None:
         target = destination / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source / name, target)
+    apply_google_drive_variable(destination / "config.js")
+    version_config_asset(destination)
     collected = collect_reports()
     template_head = (source / "skywater_weekly_report_template.html").read_text(
         encoding="utf-8"

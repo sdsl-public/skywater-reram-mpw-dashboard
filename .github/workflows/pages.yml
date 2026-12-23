@@ -20,6 +20,9 @@ concurrency:
 
 jobs:
   build:
+    outputs:
+      config_sha256: ${{ steps.site_build.outputs.config_sha256 }}
+      index_sha256: ${{ steps.site_build.outputs.index_sha256 }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -47,7 +50,13 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: python3 scripts/export_issues.py --output site/data.js
       - name: Build only public site assets
-        run: python3 scripts/build.py
+        id: site_build
+        env:
+          GOOGLE_DRIVE_URL: ${{ vars.GOOGLE_DRIVE_URL }}
+        run: |
+          python3 scripts/build.py
+          echo "config_sha256=$(sha256sum _site/config.js | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+          echo "index_sha256=$(sha256sum _site/index.html | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
       - name: Upload the public site
         uses: actions/upload-pages-artifact@v4
         with:
@@ -72,6 +81,8 @@ jobs:
       - name: Verify public page and all six deliverable images
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          CONFIG_SHA256: ${{ needs.build.outputs.config_sha256 }}
+          INDEX_SHA256: ${{ needs.build.outputs.index_sha256 }}
         run: |
           python3 - <<'PY'
           import hashlib, json, os, time, urllib.request
@@ -99,6 +110,7 @@ jobs:
               '06': 'a91f9e9e4ee82afa7ecf2fc02b61c8d916324fc30f93961b0524bc70bc4380de',
           }
           checks = [(name, marker, False) for name, marker in expected.items()]
+          checks += [('config.js', os.environ['CONFIG_SHA256'], True), ('', os.environ['INDEX_SHA256'], True)]
           checks += [(f'assets/timeline-icons/{phase}.webp', digest, True) for phase, digest in images.items()]
           for name, target, binary in checks:
               for attempt in range(12):
