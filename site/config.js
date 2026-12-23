@@ -5,7 +5,7 @@ window.DASHBOARD_CONFIG = Object.freeze({
   timezone: 'Asia/Seoul',
   // Header Google Drive button. Replace with your project's Drive folder URL.
   // Use null to hide the button. This URL is public; Drive permissions are separate.
-  googleDriveUrl: 'https://drive.google.com/',
+  googleDriveUrl: 'https://drive.google.com/drive/folders/1MBKVo-5BDSqVrxOR_9UZJvSHJ8kF_3ux?usp=sharing',
   // Public team members: {name: 'Name', role: 'Role'}. Leave empty until confirmed.
   projectTeam: [
     { name: 'Min-Hwi Kim', role: 'Project Manager' },
