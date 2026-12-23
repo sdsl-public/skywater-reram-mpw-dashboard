@@ -15,6 +15,7 @@
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const paths = {
     'github':'<path d="M9 19c-4 1-4-2-6-2m12 5v-4a3.5 3.5 0 0 0-1-2.7c3.3-.4 6.7-1.6 6.7-7.3A5.7 5.7 0 0 0 19 4a5.3 5.3 0 0 0-.1-4S17.6-.4 15 1.5a14 14 0 0 0-6 0C6.4-.4 5.1 0 5.1 0A5.3 5.3 0 0 0 5 4a5.7 5.7 0 0 0-1.7 4c0 5.7 3.4 6.9 6.7 7.3A3.5 3.5 0 0 1 9 18v4" transform="translate(0 1) scale(.95)"/>',
+    'google-drive':'<path d="M9 3h6l8 14-3 5H4l-3-5L9 3ZM12 8.3 7 17h10L12 8.3ZM9 3l3 5.3M1 17h6l-3 5m13-5h6m-6 0 3 5"/>',
     'arrow-up-right':'<path d="M6 18 18 6M6 6h12v12"/>',
     'arrow-right':'<path d="M4 12h16m-6-6 6 6-6 6"/>',
     'chevron-right':'<path d="m9 5 7 7-7 7"/>',
@@ -375,7 +376,23 @@
   $('#refresh').addEventListener('click',()=>location.reload());
   $$('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}}));
   document.addEventListener('keydown',event=>{if(event.key==='/'&&!event.ctrlKey&&!event.metaKey&&!$('dialog[open]')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){event.preventDefault();$('#search').focus();}});
+  // Resolve a public, project-specific Drive link without loading Google services.
+  function renderGoogleDriveLink() {
+    const link = $('#google-drive-link');
+    if (!link) return;
+    link.hidden = true;
+    link.removeAttribute('href');
+    if (typeof config.googleDriveUrl !== 'string' || !config.googleDriveUrl.trim()) return;
+    try {
+      const url = new URL(config.googleDriveUrl.trim());
+      if (url.protocol !== 'https:' || url.hostname !== 'drive.google.com' ||
+          url.username || url.password || url.port) return;
+      link.href = url.href;
+      link.hidden = false;
+    } catch {}
+  }
   $$('[data-repo-link]').forEach(link=>link.href=repositoryUrl);
+  renderGoogleDriveLink();
   $('#new-issue').href=`${repositoryUrl}/issues/new?template=task.yml`;
   const period=document.createElement('p');
   period.id='project-period';period.className='project-period';

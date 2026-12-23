@@ -6,6 +6,23 @@
 - 디자인 예시: https://sdsl-public.github.io/skywater-reram-mpw-dashboard/?demo=1
 - 업무 등록: https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/new?template=task.yml
 
+## 상단 Google Drive 버튼 설정
+
+상단 GitHub 버튼 바로 오른쪽의 **Google Drive** 버튼은 같은 디자인으로 표시됩니다.
+[`site/config.js`](site/config.js)의 `googleDriveUrl` 한 줄만 변경하면 됩니다.
+
+```javascript
+googleDriveUrl: 'https://drive.google.com/',
+```
+
+기본값은 Google Drive 홈입니다. 프로젝트 공유 폴더를 사용하려면 해당 폴더의 링크로 바꾸세요
+(예: `https://drive.google.com/drive/folders/YOUR_FOLDER_ID`).
+`null` 또는 빈 문자열이면 버튼을 숨깁니다. 유효한 HTTPS Google Drive 주소만 연결합니다.
+커밋 후 자동 배포되며 새 탭에서 열립니다.
+
+**주의:** 이 주소는 공개 대시보드 소스에서 누구나 볼 수 있습니다.
+Drive 문서의 열람 권한은 Google Drive 자체 공유 설정을 따르며, 이 버튼은 권한을 변경하거나 문서를 가져오지 않습니다.
+
 ## 주요 웹사이트 링크 관리
 
 대시보드의 **업무 현황 / 최근 업무 업데이트 / 최근 리포트 업데이트** 아래에

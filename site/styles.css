@@ -1,5 +1,5 @@
 /* Urbanist / Noto Sans KR. Keep the original Amplect-inspired theme unchanged. */
-@import url('./theme.css');
+@import url('./theme.css?v=header-drive-1');
 
 .project-period{display:table;margin:18px auto 0;padding:8px 16px;border:1px solid #bde8a52e;border-radius:30px;color:#caddbe;font-size:12px;line-height:1.6;letter-spacing:.015em}
 .icon-button:disabled{opacity:.28;cursor:default}
@@ -17,7 +17,7 @@
   .hero-subtitle{font-size:16px;line-height:1.8}
   .hero-anchor{font-size:15px}
   .project-period{font-size:15px;padding:9px 20px}
-  .text-link,.github-link{font-size:14px}
+  .text-link,:is(.github-link,.header-link){font-size:14px}
   .data-strip,.quiet-button,.demo-toggle{font-size:13px}
   .data-strip{padding:18px 0;flex-wrap:wrap}
   .data-strip-actions{margin-left:auto}
@@ -460,4 +460,20 @@
   .project-links-list{grid-template-columns:minmax(0,1fr);gap:10px}
   .project-link-card{padding:15px 16px}
   .project-links-section .panel-heading h2{font-size:20px}
+}
+
+/* GitHub and Google Drive use the same pill style and remain adjacent. */
+.header-links{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.header-links .header-link{white-space:nowrap;flex-shrink:0}
+.site-header{gap:12px}
+.site-header .header-right{flex-shrink:0}
+.site-header .brand{min-width:0}
+.site-header .brand>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media screen and (max-width:760px){
+  .header-links{gap:7px}
+  .site-header{gap:8px}
+}
+@media screen and (max-width:420px){
+  .site-header .brand-sub,.site-header .brand-slash{display:none}
+  .header-links{gap:6px}
 }
