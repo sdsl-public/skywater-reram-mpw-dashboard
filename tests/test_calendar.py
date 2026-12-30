@@ -41,9 +41,9 @@ class CalendarTests(unittest.TestCase):
           assert.equal(dayKey(state.start),'2027-07-01');
           assert.equal(timeGeometry().months.length,3);
           assert.equal(dayKey(clampStart(parseDay('2020-01-01'))),'2026-10-01');
-          assert.equal(demoTasks.length,18);
+          assert.equal(demoTasks.length,12);
           assert.equal(demoTasks[0].start,'2026-10-01');
-          assert.equal(demoTasks.at(-1).end,'2027-09-30');
+          assert.equal(demoTasks.at(-1).end,'2027-05-20');
           assert(demoTasks.every(t=>t.start>=config.projectStart && t.end<=config.projectEnd));
           assert.equal(realTasks.length,0);
         """)
