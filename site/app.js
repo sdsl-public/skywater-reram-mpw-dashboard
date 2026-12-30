@@ -135,12 +135,6 @@
       ['04','셀·주변회로 레이아웃',75,102,'planned',0],
       ['04','DRC·LVS·기생성분 검증',90,114,'planned',0],
       ['04','최종 설계 검토',115,115,'planned',0,'milestone'],
-      ['05','제출 자료·테이프아웃 준비',111,124,'planned',0],
-      ['05','MPW 제작·입고 일정 확인',123,155,'planned',0],
-      ['05','테스트 보드·측정 준비',135,164,'planned',0],
-      ['06','초기 구동·스위칭 평가',158,173,'planned',0],
-      ['06','신뢰성·어레이 특성 분석',166,179,'planned',0],
-      ['06','연구 결과 정리',177,181,'planned',0,'milestone']
     ];
     const sequences = {};
     return rows.map((r,i)=>normalizeTask({id:`demo-${i}`,task_code:`${r[0]}-${String(sequences[r[0]]=(sequences[r[0]]||0)+1).padStart(3,'0')}`,title:r[1],phase:r[0],start:dayKey(addDays(base,demoOffset(r[2]))),end:dayKey(addDays(base,demoOffset(r[3]))),status:r[4],progress:r[5],kind:r[6]||'task',assignees:[`sample-${['a','b','c'][i%3]}`],summary:'화면 구성 확인을 위한 예시 업무입니다. 담당자·날짜·진행률은 가상 값이며, 실제 프로젝트 일정이나 공정 제공사의 확정 일정이 아닙니다.',checklist:[{text:'요구사항 및 입력 자료 정리',done:r[5]>=40},{text:'설계·분석 수행',done:r[5]>=80},{text:'결과 검토 및 다음 단계 공유',done:r[5]===100}],updated_at:new Date(+today-(i+1)*3600000).toISOString()}));
