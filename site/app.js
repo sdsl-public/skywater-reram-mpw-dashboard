@@ -89,10 +89,25 @@
     if (!value || !Number.isFinite(Date.parse(value))) return '미기록';
     return new Intl.DateTimeFormat('ko-KR',{timeZone:config.timezone,month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(value))+' KST';
   }
+  // Share of the scheduled days elapsed through today (inclusive), 0-100.
+  function scheduleProgress(start,end) {
+    const s=parseDay(start),e=parseDay(end);
+    if(!s||!e||e<s)return null;
+    return Math.round(100*Math.max(0,Math.min(1,((today-s)/DAY+1)/((e-s)/DAY+1))));
+  }
+  // Dated tasks follow the calendar; closed and undated tasks keep their recorded values.
+  function applySchedule(task) {
+    if(task.status==='done'||task.status==='cancelled')return task;
+    const progress=scheduleProgress(task.start,task.end);
+    if(progress===null)return task;
+    return {...task,progress,progress_source:'schedule',status:task.status==='planned'&&progress>0?'in-progress':task.status};
+  }
   // Stable public task codes are separate from GitHub issue numbers and URLs.
   const validTaskCode = (value,phase) => typeof value==='string' && /^0[0-6]-(?!000)[0-9]{3}$/.test(value) && value.slice(0,2)===phase;
-  const taskLabel = task => task.task_code || (task.number?'#'+task.number:'예시');
-  const taskCaption = task => task.task_code ? `${task.task_code} · ${task.title}` : task.title;
+  // 02-010 is shown as 2-1; codes inserted between tens (such as 02-015) stay in full.
+  const shortCode = code => code.endsWith('0') ? `${Number(code.slice(0,2))}-${Number(code.slice(3))/10}` : code;
+  const taskLabel = task => (task.task_code && shortCode(task.task_code)) || (task.number?'#'+task.number:'예시');
+  const taskCaption = task => task.task_code ? `${taskLabel(task)} · ${task.title}` : task.title;
   const compareTaskCodes = (a,b) => a.phase.localeCompare(b.phase) || (a.task_code||'~').localeCompare(b.task_code||'~') || (a.start||'9999').localeCompare(b.start||'9999') || (a.number||0)-(b.number||0);
   function normalizeTask(raw) {
     const status = Object.hasOwn(statuses,raw.status) ? raw.status : 'planned';
@@ -117,7 +132,7 @@
       url:number ? `${repositoryUrl}/issues/${number}`:null
     };
   }
-  const realTasks = Array.isArray(source.tasks) ? source.tasks.map(normalizeTask).sort(compareTaskCodes) : [];
+  const realTasks = Array.isArray(source.tasks) ? source.tasks.map(normalizeTask).map(applySchedule).sort(compareTaskCodes) : [];
   function makeDemo() {
     const base=projectStart;
     // Scale only the explicitly labelled fictional examples across the project window.
@@ -129,18 +144,18 @@
       ['02','PDK 접근·라이선스 확인',8,23,'in-progress',40],
       ['02','설계·검증 도구 환경 구축',17,36,'planned',0],
       ['02','설계 환경 검토 완료',37,37,'planned',0,'milestone'],
-      ['03','ReRAM 어레이 아키텍처',28,55,'planned',0],
-      ['03','주변회로·제어 로직',40,72,'planned',0],
-      ['03','회로 시뮬레이션·리뷰',60,82,'planned',0],
-      ['04','셀·주변회로 레이아웃',75,102,'planned',0],
-      ['04','DRC·LVS·기생성분 검증',90,114,'planned',0],
-      ['04','최종 설계 검토',115,115,'planned',0,'milestone'],
+      ['04','ReRAM 어레이 아키텍처',28,55,'planned',0],
+      ['04','주변회로·제어 로직',40,72,'planned',0],
+      ['04','회로 시뮬레이션·리뷰',60,82,'planned',0],
+      ['05','셀·주변회로 레이아웃',75,102,'planned',0],
+      ['05','DRC·LVS·기생성분 검증',90,114,'planned',0],
+      ['05','최종 설계 검토',115,115,'planned',0,'milestone'],
     ];
     const sequences = {};
     return rows.map((r,i)=>normalizeTask({id:`demo-${i}`,task_code:`${r[0]}-${String(sequences[r[0]]=(sequences[r[0]]||0)+1).padStart(3,'0')}`,title:r[1],phase:r[0],start:dayKey(addDays(base,demoOffset(r[2]))),end:dayKey(addDays(base,demoOffset(r[3]))),status:r[4],progress:r[5],kind:r[6]||'task',assignees:[`sample-${['a','b','c'][i%3]}`],summary:'화면 구성 확인을 위한 예시 업무입니다. 담당자·날짜·진행률은 가상 값이며, 실제 프로젝트 일정이나 공정 제공사의 확정 일정이 아닙니다.',checklist:[{text:'요구사항 및 입력 자료 정리',done:r[5]>=40},{text:'설계·분석 수행',done:r[5]>=80},{text:'결과 검토 및 다음 단계 공유',done:r[5]===100}],updated_at:new Date(+today-(i+1)*3600000).toISOString()}));
   }
   const demoTasks=makeDemo();
-  const state={demo:new URLSearchParams(location.search).get('demo')==='1'||window.DASHBOARD_PREVIEW===true,view:'timeline',scale:'full',start:projectFirstMonth,expanded:new Set(),query:'',status:'all',owner:'all',sort:'phase'};
+  const state={demo:new URLSearchParams(location.search).get('demo')==='1'||window.DASHBOARD_PREVIEW===true,view:'timeline',scale:'full',start:projectFirstMonth,expanded:new Set(config.phases.map(p=>p.id)),query:'',status:'all',owner:'all',sort:'phase'};
   const tasks=()=>state.demo?demoTasks:realTasks;
   const isActive = task => task.status!=='cancelled';
   const isOverdue = task => isActive(task) && task.status!=='done' && task.end && parseDay(task.end)<today;
@@ -148,7 +163,7 @@
   const statusChip = status => `<span class="status-chip ${status}">${icon(statuses[status].icon)}${statuses[status].label}</span>`;
   const phaseStyle = phase => `--phase-color:${phase.color};--phase-color2:${phase.color2}`;
   function filteredTasks() {
-    return tasks().filter(t => (state.status==='all' || (state.status==='overdue'?isOverdue(t):t.status===state.status)) && (state.owner==='all' || (state.owner==='unassigned'?t.assignees.length===0:t.assignees.includes(state.owner))) && `${t.task_code||''} ${t.title} ${t.summary} ${t.number||''} ${phaseById(t.phase).title}`.toLocaleLowerCase().includes(state.query.toLocaleLowerCase()));
+    return tasks().filter(t => (state.status==='all' || (state.status==='overdue'?isOverdue(t):t.status===state.status)) && (state.owner==='all' || (state.owner==='unassigned'?t.assignees.length===0:t.assignees.includes(state.owner))) && `${t.task_code||''} ${t.title} ${taskLabel(t)} ${t.summary} ${t.number||''} ${phaseById(t.phase).title}`.toLocaleLowerCase().includes(state.query.toLocaleLowerCase()));
   }
   const hasFilters=()=>Boolean(state.query || state.status!=='all' || state.owner!=='all');
   function renderMetrics() {
@@ -205,19 +220,26 @@
     const dates=list.filter(isActive).flatMap(t=>[t.start,t.end]).filter(Boolean).sort();
     return dates.length?{start:dates[0],end:dates.at(-1)}:null;
   }
+  // Labels that do not fit in a short bar sit beside it, on the left near the right edge.
+  function outsideLabel(span,text,className) {
+    const end=span.left+span.width;
+    return `<span class="bar-outside ${className}" style="${end>88?`right:${100-span.left}%`:`left:${end}%`}">${escape(text)}</span>`;
+  }
   function phaseBar(phase,list,geo) {
     const range=phaseRange(list),span=range?spanGeometry(range.start,range.end,geo):null;
     if(!span)return `<div class="gantt-unscheduled">${list.length?'일정 미정':'업무 등록 대기'}</div>`;
     if(span.off)return '<div class="gantt-unscheduled">표시 기간 밖의 일정</div>';
-    const progress=progressOf(list)??0;
-    return `<button type="button" class="phase-bar mixed-progress" data-phase="${phase.id}" style="left:${span.left}%;width:${span.width}%;--progress:${progress}%" title="${escape(phase.title)} · ${range.start} ~ ${range.end} · ${progress}%"><span>${escape(phase.en)}</span><strong>${progress}%</strong></button>`;
+    const progress=scheduleProgress(range.start,range.end)??progressOf(list)??0;
+    const narrow=span.width<14;
+    return `<button type="button" class="phase-bar mixed-progress${narrow?' narrow':''}" data-phase="${phase.id}" style="left:${span.left}%;width:${span.width}%;--progress:${progress}%" title="${escape(phase.title)} · ${range.start} ~ ${range.end} · ${progress}%"><span>${escape(phase.title)}</span>${narrow?'':`<strong>${progress}%</strong>`}</button>${narrow?outsideLabel(span,`${progress}%`,'phase-percent'):''}`;
   }
   function taskBar(task,geo) {
     const span=spanGeometry(task.start,task.end,geo);
     if(!span)return '<span class="gantt-unscheduled">일정 미정</span>';
     if(span.off)return '<span class="gantt-unscheduled">표시 기간 밖</span>';
     const milestone=task.kind==='milestone'||!(task.start&&task.end);
-    return `<button type="button" class="task-bar${milestone?' milestone':''}" data-task="${escape(task.id)}" style="left:${span.left}%;width:${span.width}%" title="${escape(taskCaption(task))} · ${dateLabel(task.start)} ~ ${dateLabel(task.end)}" aria-label="${escape(taskCaption(task))} 상세 보기"><i style="width:${task.progress}%"></i><span>${escape(task.title)}</span></button>`;
+    const dates=task.start&&task.end?`${dateLabel(task.start,true)}–${dateLabel(task.end,true)}`:dateLabel(task.end||task.start,true),outside=milestone||span.width<12;
+    return `<button type="button" class="task-bar${milestone?' milestone':''}" data-task="${escape(task.id)}" style="left:${span.left}%;width:${span.width}%" title="${escape(taskCaption(task))} · ${dateLabel(task.start)} ~ ${dateLabel(task.end)} · ${task.progress}%" aria-label="${escape(taskCaption(task))} 상세 보기"><i style="width:${task.progress}%"></i>${outside?'':`<span>${dates}</span>`}</button>${outside?outsideLabel(span,dates,'task-dates'):''}`;
   }
   function renderTimeline(list) {
     const geo=timeGeometry();
@@ -226,14 +248,14 @@
     $('#previous-range').disabled=+state.start<=+projectFirstMonth;
     $('#next-range').disabled=+geo.end>=+projectEndExclusive;
     const phases=config.phases.filter(p => list.some(t=>t.phase===p.id) || (!hasFilters()&&p.id!=='00'));
-    const todayHead=geo.todayPosition>=0&&geo.todayPosition<100?`<div class="today-head" style="left:${geo.todayPosition}%"><b>TODAY</b></div>`:'';
-    const header=`<div class="gantt-head"><div class="gantt-label-header"><span>연구 단계 / 세부 업무</span><span>WORKSTREAM</span></div><div class="gantt-dates"><div class="gantt-months">${geo.months.map(m=>`<span class="gantt-month" style="left:${m.left}%;width:${m.width}%">${m.date.getUTCFullYear()}.${String(m.date.getUTCMonth()+1).padStart(2,'0')}</span>`).join('')}</div><div class="gantt-ticks">${geo.ticks.map(t=>`<span class="gantt-tick" style="left:${t.left}%;width:${t.width}%">${t.label}</span>`).join('')}</div>${todayHead}</div></div>`;
+    const todayHead=geo.todayPosition>=0&&geo.todayPosition<100?`<div class="today-head" style="left:${geo.todayPosition}%"><b>오늘 ${dateLabel(dayKey(today),true)}</b></div>`:'';
+    const header=`<div class="gantt-head"><div class="gantt-label-header"><span>연구 단계 / 세부 업무</span><span>WORKSTREAM</span></div><div class="gantt-dates"><div class="gantt-months">${geo.months.map((m,i)=>`<span class="gantt-month" style="left:${m.left}%;width:${m.width}%">${i===0||m.date.getUTCMonth()===0?`<b>${m.date.getUTCFullYear()}</b> `:''}${m.date.getUTCMonth()+1}월</span>`).join('')}</div><div class="gantt-ticks">${geo.ticks.map(t=>`<span class="gantt-tick" style="left:${t.left}%;width:${t.width}%">${t.label}</span>`).join('')}</div>${todayHead}</div></div>`;
     const grid=gridMarkup(geo);
     const rows=phases.map(phase=>{
       const group=list.filter(t=>t.phase===phase.id),expanded=state.expanded.has(phase.id),progress=progressOf(group),scheduled=group.filter(t=>t.start||t.end).length;
       const range=phaseRange(group);
-      const caption=group.length?`${group.length} TASKS · ${range?dateLabel(range.start,true)+'–'+dateLabel(range.end,true):'DATE TBD'}${group.length>scheduled?` · 미정 ${group.length-scheduled}`:''}`:'NO TASKS YET · DATE TBD';
-      let html=`<div class="gantt-row" style="${phaseStyle(phase)}"><button type="button" class="phase-cell" data-phase="${phase.id}" aria-expanded="${expanded}" aria-label="${escape(phase.title)} ${expanded?'접기':'펼치기'}"><span class="phase-number">${phase.id}</span><span class="phase-cell-title"><strong>${escape(phase.title)}</strong><small>${caption}</small></span><svg class="phase-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><div class="gantt-track">${grid}${phaseBar(phase,group,geo)}</div></div>`;
+      const caption=group.length?`${range?dateLabel(range.start,true)+'–'+dateLabel(range.end,true):'일정 미정'}${group.length>scheduled?` · 미정 ${group.length-scheduled}`:''}`:'등록된 업무 없음';
+      let html=`<div class="gantt-row" style="${phaseStyle(phase)}"><button type="button" class="phase-cell" data-phase="${phase.id}" aria-expanded="${expanded}" aria-label="${escape(phase.title)} ${expanded?'접기':'펼치기'}"><span class="phase-number">${Number(phase.id)}</span><span class="phase-cell-title"><strong>${escape(phase.title)}${phase.confirmed?'<em class="phase-confirmed">확정</em>':''}</strong><small>${caption}</small></span><svg class="phase-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><div class="gantt-track">${grid}${phaseBar(phase,group,geo)}</div></div>`;
       if(expanded){
         if(!group.length) html+=`<div class="task-empty-row">이 단계에 등록된 업무가 없습니다.<a href="${repositoryUrl}/issues/new?template=task.yml" target="_blank" rel="noopener noreferrer">GitHub에서 등록 ↗</a></div>`;
         html+=group.map(t=>`<div class="gantt-row gantt-task-row" style="${phaseStyle(phase)}"><button type="button" class="task-cell" data-task="${escape(t.id)}"><span class="status-symbol ${t.status}">${icon(statuses[t.status].icon)}</span><strong>${escape(t.title)}</strong><span class="task-number">${escape(taskLabel(t))}</span></button><div class="gantt-track">${grid}${taskBar(t,geo)}</div></div>`).join('');
@@ -335,7 +357,7 @@
     const phase=phaseById(task.phase);
     $('#dialog-kicker').textContent=task.number?`TASK ${taskLabel(task)} / TASK DETAIL`:`EXAMPLE ${taskLabel(task)} / TASK DETAIL`;
     const summary=task.summary || '공개 요약이 등록되지 않았습니다. 자세한 내용은 GitHub Issue에서 확인하세요.';
-    $('#dialog-content').innerHTML=`${state.demo?'<div class="detail-demo-notice">이 업무는 가상 예시입니다. 실제 프로젝트 데이터가 아닙니다.</div>':''}<div class="dialog-tags"><span class="phase-chip" style="${phaseStyle(phase)}">${phase.id} · ${escape(phase.title)}</span>${statusChip(task.status)}</div><h2 id="dialog-title">${escape(task.title)}</h2><p class="dialog-summary">${escape(summary)}</p><dl class="detail-grid"><div><dt>시작일</dt><dd>${dateLabel(task.start)}</dd></div><div><dt>종료일</dt><dd${isOverdue(task)?' class="overdue-text"':''}>${dateLabel(task.end)}${isOverdue(task)?' · 기한 초과':''}</dd></div><div><dt>담당자</dt><dd>${escape(task.assignees.join(', ')||'미지정')}</dd></div><div><dt>업무 유형</dt><dd>${task.kind==='milestone'?'마일스톤':'일반 업무'}</dd></div></dl><div class="detail-progress"><div><span>진행률</span><strong>${task.status==='cancelled'?'취소 · 집계 제외':task.progress+'%'}</strong></div><div class="detail-progress-track"><i style="width:${task.progress}%"></i></div><small>${task.status==='done'?'Completed 상태로 종료된 업무입니다.':task.progress_source==='checklist'?'체크리스트 완료 비율로 계산합니다.':'등록한 진행률을 사용합니다. 날짜 경과율이 아닙니다.'}</small></div>${task.checklist.length?`<div class="detail-checklist"><h3>체크리스트 · ${task.checklist.filter(t=>t.done).length}/${task.checklist.length}</h3>${task.checklist.map(t=>`<div class="check-item${t.done?' checked':''}">${icon(t.done?'check-circle':'square')}<span>${escape(t.text)}</span></div>`).join('')}</div>`:''}<div class="dialog-actions"><a class="button button-primary" href="${task.url||repositoryUrl+'/issues/new?template=task.yml'}" target="_blank" rel="noopener noreferrer">${icon('github')}${task.url?'GitHub에서 보기·수정':'이 형식으로 실제 업무 등록'}${icon('arrow-up-right')}</a>${task.url?`<button class="button button-outline" type="button" data-copy-issue="${task.number}">${icon('copy')}링크 복사</button>`:''}</div><div class="dialog-updated">최근 수정 ${escape(timestampLabel(task.updated_at))}</div>`;
+    $('#dialog-content').innerHTML=`${state.demo?'<div class="detail-demo-notice">이 업무는 가상 예시입니다. 실제 프로젝트 데이터가 아닙니다.</div>':''}<div class="dialog-tags"><span class="phase-chip" style="${phaseStyle(phase)}">${Number(phase.id)} · ${escape(phase.title)}</span>${statusChip(task.status)}</div><h2 id="dialog-title">${escape(task.title)}</h2><p class="dialog-summary">${escape(summary)}</p><dl class="detail-grid"><div><dt>시작일</dt><dd>${dateLabel(task.start)}</dd></div><div><dt>종료일</dt><dd${isOverdue(task)?' class="overdue-text"':''}>${dateLabel(task.end)}${isOverdue(task)?' · 기한 초과':''}</dd></div><div><dt>담당자</dt><dd>${escape(task.assignees.join(', ')||'미지정')}</dd></div><div><dt>업무 유형</dt><dd>${task.kind==='milestone'?'마일스톤':'일반 업무'}</dd></div></dl><div class="detail-progress"><div><span>진행률</span><strong>${task.status==='cancelled'?'취소 · 집계 제외':task.progress+'%'}</strong></div><div class="detail-progress-track"><i style="width:${task.progress}%"></i></div><small>${task.status==='done'?'Completed 상태로 종료된 업무입니다.':task.progress_source==='schedule'?'시작일부터 종료일까지 중 오늘까지 지난 기간의 비율입니다.':task.progress_source==='checklist'?'체크리스트 완료 비율로 계산합니다.':'등록한 진행률을 사용합니다. 날짜 경과율이 아닙니다.'}</small></div>${task.checklist.length?`<div class="detail-checklist"><h3>체크리스트 · ${task.checklist.filter(t=>t.done).length}/${task.checklist.length}</h3>${task.checklist.map(t=>`<div class="check-item${t.done?' checked':''}">${icon(t.done?'check-circle':'square')}<span>${escape(t.text)}</span></div>`).join('')}</div>`:''}<div class="dialog-actions"><a class="button button-primary" href="${task.url||repositoryUrl+'/issues/new?template=task.yml'}" target="_blank" rel="noopener noreferrer">${icon('github')}${task.url?'GitHub에서 보기·수정':'이 형식으로 실제 업무 등록'}${icon('arrow-up-right')}</a>${task.url?`<button class="button button-outline" type="button" data-copy-issue="${task.number}">${icon('copy')}링크 복사</button>`:''}</div><div class="dialog-updated">최근 수정 ${escape(timestampLabel(task.updated_at))}</div>`;
     $('#task-dialog').showModal();
   }
   function toast(message) {$('#toast').textContent=message;$('#toast').hidden=false;setTimeout(()=>{$('#toast').hidden=true;},3500);}

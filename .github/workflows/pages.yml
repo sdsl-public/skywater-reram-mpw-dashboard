@@ -89,11 +89,11 @@ jobs:
           from urllib.parse import quote
           base = os.environ['PAGE_URL'].rstrip('/') + '/'
           expected = {
-              '': 'app.js?v=header-drive-1',
+              '': 'app.js?v=schedule-1',
               'styles.css': 'font-size:18px',
               'theme.css': 'Urbanist',
               'app.js': 'projectEndExclusive',
-              'config.js': "projectEnd: '2027-09-30'",
+              'config.js': "projectEnd: '2027-08-31'",
               'data.js': 'github-issues',
               'report-data.js': 'window.DASHBOARD_REPORTS = ',
               'report-data.json': '"reports":',

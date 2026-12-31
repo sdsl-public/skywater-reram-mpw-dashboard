@@ -2,7 +2,7 @@
 
 ## 번호 형식과 원본 연결
 
-대시보드의 업무 번호는 `PP-NNN` 형식입니다. `PP`는 연구 단계의 두 자리 번호(01~06, 미분류는 00), `NNN`은 그 단계 안의 세 자리 번호(001~999)입니다.
+대시보드의 업무 번호는 `PP-NNN` 형식입니다. `PP`는 연구 단계의 두 자리 번호(01~05, 미분류는 00), `NNN`은 그 단계 안의 세 자리 번호(001~999)입니다.
 
 **주요 업무는 `010, 020, 030…`처럼 10단위로 배정합니다.** 중간에 업무를 추가할 때는 `010`과 `020` 사이의 `015`처럼 미사용 번호를 배정합니다. 10의 배수만 허용하는 것은 아니므로 중간 번호도 기존 검증·정렬 기능을 그대로 사용할 수 있습니다.
 
@@ -10,7 +10,33 @@ GitHub의 원래 Issue 번호와 URL은 변경하지 않습니다. 예를 들어
 
 타임라인, 업무 목록, 칸반, 최근 업무 업데이트와 상세 팝업에는 프로젝트 업무 번호를 표시합니다. 번호로 검색할 수 있으며 기본 업무 정렬은 연구 단계와 업무 번호 순입니다. 칸반은 상태별 열 안에서 이 순서를 사용합니다. 최근 업데이트는 기존처럼 최근 수정 시각 순으로 표시합니다. 번호 변경은 세로 배치 순서에 영향을 주지만, 타임라인 막대의 가로 위치·길이는 시작일·종료일로 결정됩니다.
 
-## 현재 번호표
+## 현재 번호표와 일정 — 2026-12-31 반영
+
+화면에는 `02-010`을 `2-1`처럼 줄여 표시합니다. `015` 같은 중간 번호는 전체 번호로 표시합니다. **아래 표가 최신이며, 이후 절의 번호와 일정은 이력 조회용입니다.**
+
+| 업무 번호 | 업무명 | 시작일 | 종료일 | 원본 GitHub Issue |
+|---|---|---|---|---|
+| 01-010 | ReRAM 칩 관련 자료 수집 | 2026-10-16 | 2026-12-24 | [#2](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/2) |
+| 02-010 | EDA Setup | 2026-12-01 | 2026-12-11 | [#3](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/3) |
+| 02-020 | PDK Setup | 2026-12-14 | 2026-12-29 | [#8](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/8) |
+| 02-030 | AI 환경 구축 | 2026-12-30 | 2027-01-03 | 신규 |
+| 03-010 | RTL·회로 설계, 통합 | 2026-12-23 | 2027-01-10 | 신규 |
+| 03-020 | 레이아웃·검증 | 2027-01-11 | 2027-01-31 | 신규 |
+| 04-010 | Fullchip RTL Design | 2027-02-01 | 2027-04-15 | [#4](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/4) |
+| 04-020 | Peripheral Circuit Design | 2027-02-01 | 2027-04-30 | [#5](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/5) |
+| 04-030 | Fullchip Integration | 2027-02-15 | 2027-05-31 | [#7](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/7) |
+| 05-010 | Fullchip Floorplan & I/O Planning | 2027-06-01 | 2027-06-15 | [#12](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/12) |
+| 05-020 | ReRAM Array Layout | 2027-06-01 | 2027-07-15 | [#13](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/13) |
+| 05-030 | Peripheral Circuit Layout | 2027-06-01 | 2027-07-31 | [#14](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/14) |
+| 05-040 | Digital Implementation & Fullchip Assembly | 2027-06-16 | 2027-08-15 | [#15](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/15) |
+| 05-050 | Physical Verification | 2027-06-16 | 2027-08-31 | [#16](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/16) |
+| 05-060 | Post-Layout Verification & Sign-off | 2027-07-16 | 2027-08-31 | [#17](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/17) |
+
+사용자 요청으로 03단계에 My Chip을 추가하고 기존 03·04단계를 04·05단계로 옮겼습니다. 이전 `03-010`, `03-020`, `03-040`은 `04-010`, `04-020`, `04-030`이 되었고, 이전 `04-010`~`04-060`은 `05-010`~`05-060`이 되었습니다. `02-030`은 AI 환경 구축에 다시 배정했습니다.
+
+현황판에서 제외한 업무(Issue는 보존하고 `dashboard` 라벨만 제거): 01-020 (#1), 이전 02-030 (#9), 02-040 (#10), 02-050 (#11), 이전 03-030 (#6).
+
+## 이전 번호표 — 2026-10-29
 
 2026-10-29의 10단위 번호 전환과 04단계 업무 추가를 반영한 기준입니다.
 
@@ -88,7 +114,7 @@ PDK 확보·승인 버전·사용 조건 확인은 EDA 설치와 병행합니다
 5. 제목은 `[TASK] 02-060 업무명` 형식을 권장합니다. 제목과 업무 번호 필드를 모두 사용하면 두 값이 같아야 합니다.
 6. 관리자가 공개 내용을 확인한 뒤 `dashboard` 라벨을 붙이면 대시보드에 게시됩니다.
 
-이 번호표 작성 시점에 끝에 추가할 다음 번호는 **`01-030`, `02-060`, `03-050`, `04-070`**입니다. 05~06단계의 첫 주요 업무는 각각 **`05-010`, `06-010`**부터 시작합니다. 등록 전에 실제 Issue 목록과 변경 이력을 다시 확인하세요.
+2026-12-31 기준으로 끝에 추가할 다음 번호는 **`01-030`, `02-060`, `03-030`, `04-040`, `05-070`**입니다.
 
 중간에 미사용 정수 번호가 남지 않거나 999를 넘게 되면 임의로 중복 번호나 네 자리 번호를 만들지 않습니다. 관리자와 별도 표시 순서 도입 또는 번호 체계 조정을 먼저 검토합니다.
 

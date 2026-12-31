@@ -5,12 +5,11 @@
   const phases = window.DASHBOARD_CONFIG?.phases;
   if (!root || !Array.isArray(phases)) return;
   const outputs = Object.freeze({
-    '01': '조사·기획 문서',
-    '02': 'PDK·설계 환경',
-    '03': 'RTL·회로·메모리 어레이 설계',
-    '04': '검증된 레이아웃',
-    '05': '제작 웨이퍼·칩',
-    '06': '측정·분석 결과'
+    '01': {name: '조사·기획 문서', art: '01'},
+    '02': {name: 'PDK·설계 환경', art: '02'},
+    '03': {name: 'My Chip 설계 결과', art: '05'},
+    '04': {name: 'RTL·회로 설계', art: '03'},
+    '05': {name: '검증된 레이아웃', art: '04'}
   });
   let entries = [];
   let frame = 0;
@@ -26,7 +25,9 @@
         bar.classList.remove('phase-bar--deliverable-inset');
         bar.style.removeProperty('--deliverable-inset');
         const start = parseFloat(bar.style.left) / 100 * width;
-        const end = start + parseFloat(bar.style.width) / 100 * width;
+        const label = track.querySelector('.phase-percent');
+        const labelWidth = label && label.style.left ? label.offsetWidth : 0;
+        const end = start + parseFloat(bar.style.width) / 100 * width + labelWidth;
         if (!Number.isFinite(start) || !Number.isFinite(end)) continue;
         left = Math.min(limit, Math.max(4, end + 6));
         if (left < end) {
@@ -63,7 +64,7 @@
         marker.className = 'phase-deliverable';
         marker.dataset.phase = id;
         const image = document.createElement('img');
-        image.src = `./assets/timeline-icons/${id}.webp`;
+        image.src = `./assets/timeline-icons/${outputs[id].art}.webp`;
         image.alt = '';
         image.width = 96;
         image.height = 96;
@@ -75,8 +76,8 @@
       const expanded = cell.getAttribute('aria-expanded') === 'true';
       const note = bar ? '일정 막대 끝' : (track.querySelector('.gantt-unscheduled')?.textContent || '일정 미정');
       marker.dataset.placement = bar ? 'bar-end' : 'row-end';
-      marker.title = `${phase.title} · 산출물: ${outputs[id]} · ${note}`;
-      marker.setAttribute('aria-label', `${phase.title} 산출물: ${outputs[id]} · 단계 ${expanded ? '접기' : '펼치기'}`);
+      marker.title = `${phase.title} · 산출물: ${outputs[id].name} · ${note}`;
+      marker.setAttribute('aria-label', `${phase.title} 산출물: ${outputs[id].name} · 단계 ${expanded ? '접기' : '펼치기'}`);
       marker.setAttribute('aria-expanded', String(expanded));
       entries.push({track, bar, marker});
       resize?.observe(track);

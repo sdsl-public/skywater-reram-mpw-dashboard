@@ -477,3 +477,28 @@
   .site-header .brand-sub,.site-header .brand-slash{display:none}
   .header-links{gap:6px}
 }
+
+/* Chip design schedule: month header with the today badge above it, date labels on bars. */
+.gantt .gantt-head{height:auto}
+.gantt .gantt-months{height:36px;margin-top:32px;border-bottom:0}
+.gantt .gantt-month,.gantt[data-scale=full] .gantt-month{height:36px;justify-content:flex-start;padding:0 8px;border-right:0;font-size:14px;white-space:pre;color:#aeb8aa}
+.gantt-month b{font-weight:700;color:var(--text)}
+.gantt[data-scale=full] .gantt-ticks{display:none}
+.gantt .gantt-label-header span:last-child{display:none}
+.today-head{border-left:1px dashed #d9f0a3;top:16px}
+.gantt .today-head b{top:-10px;font-size:12px;font-weight:700;letter-spacing:0;padding:2px 7px;border-radius:4px;background:#dcf2a0}
+.today-line{border-left-color:#d9f0a3b0}
+.gantt[data-scale=full] .grid-line{border-left:1px dashed #ffffff14}
+.gantt[data-scale=full] .grid-line.minor,.gantt[data-scale=full] .grid-line.mid-month{display:none}
+.phase-cell-title strong{font-weight:700}
+.phase-confirmed{font-style:normal;font-size:12px;font-weight:500;color:#cfe89a;margin-left:7px}
+.phase-bar>span{font-weight:700}
+.phase-bar strong{font-weight:700}
+.phase-bar.narrow{padding:0 8px}
+.bar-outside{position:absolute;top:50%;transform:translateY(-50%);padding:0 8px;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+.phase-percent{font-size:13px;font-weight:700;color:var(--phase-color)}
+.task-dates{font-size:12px;color:#c9d2c5}
+.gantt-task-row{border-top-color:transparent}
+.gantt .task-cell{background:#0a0b0b;padding-left:0;gap:12px}
+.gantt .task-cell .status-symbol{flex:0 0 23px}
+@media screen and (max-width:760px){.gantt .task-cell{gap:7px}.gantt .task-cell .status-symbol{flex-basis:16px}.phase-confirmed{font-size:9px;margin-left:4px}}

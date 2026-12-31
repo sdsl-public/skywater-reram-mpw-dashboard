@@ -18,10 +18,11 @@ body:
     attributes:
       label: 연구 단계
       options:
-        - 01 · 자료조사∙기획
+        - 01 · 자료조사
         - 02 · PDK·설계 환경
-        - 03 · RTL·회로·어레이 설계
-        - 04 · 레이아웃·검증
+        - 03 · My Chip
+        - 04 · RTL·회로·어레이 설계
+        - 05 · 레이아웃·검증
         - 00 · 미분류
     validations:
       required: true
@@ -69,7 +70,7 @@ body:
     id: progress
     attributes:
       label: 진행률
-      description: 0~100 정수. 비워 두면 체크리스트로 계산합니다. 완료는 Issue를 Completed로 닫으세요.
+      description: 시작일과 종료일이 있으면 현황판이 오늘 날짜 기준으로 자동 계산하므로 비워 두세요. 날짜가 없으면 0~100 정수를 사용합니다. 완료는 Issue를 Completed로 닫으세요.
       placeholder: "예: 40"
   - type: textarea
     id: summary

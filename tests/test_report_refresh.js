@@ -87,13 +87,13 @@ vm.runInContext(
   sandbox.phaseById = () => ({});
   sandbox.phaseStyle = () => '';
   // Load the actual caption helper used by the isolated activity renderer.
-  const captionStart = source.indexOf('  const taskCaption = ');
-  const captionEnd = source.indexOf('\n', captionStart);
+  const captionStart = source.indexOf('  const shortCode = ');
+  const captionEnd = source.indexOf('\n', source.indexOf('  const taskCaption = ', captionStart));
   assert.ok(captionStart >= 0 && captionEnd > captionStart);
   vm.runInContext(source.slice(captionStart,captionEnd), sandbox);
   vm.runInContext(source.slice(recentStart,start)+'\nrenderRecent();', sandbox);
   assert.equal((tasksElement.innerHTML.match(/class="activity-item"/g)||[]).length,8);
-  assert.match(tasksElement.innerHTML, /01-010 · Task 10/);
+  assert.match(tasksElement.innerHTML, /1-1 · Task 10/);
   assert.match(tasksElement.innerHTML, /01-003 · Task 3/);
   assert.doesNotMatch(tasksElement.innerHTML, /Task 2/);
   // A tab left open while a report is uploaded must refresh when revisited

@@ -93,6 +93,8 @@ const cached=normalizeTask({number:2,phase:'01',title:'01-001 Literature'});
 assert.equal(cached.task_code,'01-001');assert.equal(cached.title,'Literature');
 const rows=[normalizeTask({number:1,phase:'01',task_code:'01-002'}),cached].sort(compareTaskCodes);
 assert.deepEqual(rows.map(t=>taskLabel(t)),['01-001','01-002']);
+assert.equal(taskLabel(normalizeTask({number:3,phase:'02',task_code:'02-010'})),'2-1');
+assert.equal(taskLabel(normalizeTask({number:3,phase:'02',task_code:'02-015'})),'02-015');
 assert.equal(taskCaption(cached),'01-001 · Literature');
 assert.equal(normalizeTask({number:9,phase:'01',task_code:'02-003'}).task_code,null);
 """
