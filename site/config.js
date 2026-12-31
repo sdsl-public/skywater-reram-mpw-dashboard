@@ -31,7 +31,7 @@ window.DASHBOARD_CONFIG = Object.freeze({
     {id: '01', title: '자료조사', en: 'Research', color: '#d6eda3', color2: '#9ed3a1', confirmed: true},
     {id: '02', title: 'PDK·설계 환경', en: 'PDK & design environment', color: '#b5e0ab', color2: '#7cc4b6', confirmed: true},
     {id: '03', title: 'My Chip', en: 'My Chip', color: '#a9d4e6', color2: '#86a2d4'},
-    {id: '04', title: 'RTL·회로·어레이 설계', en: 'RTL, Circuit & Array Design', color: '#93d6bb', color2: '#729fb3'},
+    {id: '04', title: 'RTL·회로 설계', en: 'RTL & Circuit Design', color: '#93d6bb', color2: '#729fb3'},
     {id: '05', title: '레이아웃·검증', en: 'Layout & verification', color: '#8fcabd', color2: '#839ab8'},
     {id: '00', title: '미분류', en: 'Uncategorized', color: '#a8b1b8', color2: '#697986'}
   ]
