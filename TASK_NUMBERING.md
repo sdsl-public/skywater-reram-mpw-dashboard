@@ -19,9 +19,9 @@ GitHub의 원래 Issue 번호와 URL은 변경하지 않습니다. 예를 들어
 | 01-010 | ReRAM 칩 관련 자료 수집 | 2026-10-16 | 2026-12-24 | [#2](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/2) |
 | 02-010 | EDA Setup | 2026-12-01 | 2026-12-11 | [#3](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/3) |
 | 02-020 | PDK Setup | 2026-12-14 | 2026-12-29 | [#8](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/8) |
-| 02-030 | AI 환경 구축 | 2026-12-30 | 2027-01-03 | 신규 |
-| 03-010 | RTL·회로 설계, 통합 | 2026-12-23 | 2027-01-10 | 신규 |
-| 03-020 | 레이아웃·검증 | 2027-01-11 | 2027-01-31 | 신규 |
+| 02-030 | AI 환경 구축 | 2026-12-30 | 2027-01-03 | [#18](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/18) |
+| 03-010 | RTL·회로 설계, 통합 | 2026-12-23 | 2027-01-10 | [#19](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/19) |
+| 03-020 | 레이아웃·검증 | 2027-01-11 | 2027-01-31 | [#20](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/20) |
 | 04-010 | Fullchip RTL Design | 2027-02-01 | 2027-04-15 | [#4](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/4) |
 | 04-020 | Peripheral Circuit Design | 2027-02-01 | 2027-04-30 | [#5](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/5) |
 | 04-030 | Fullchip Integration | 2027-02-15 | 2027-05-31 | [#7](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/7) |
