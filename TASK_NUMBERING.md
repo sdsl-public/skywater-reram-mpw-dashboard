@@ -26,15 +26,14 @@ GitHub의 원래 Issue 번호와 URL은 변경하지 않습니다. 예를 들어
 | 04-020 | Peripheral Circuit Design | 2027-02-01 | 2027-04-30 | [#5](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/5) |
 | 04-030 | Fullchip Integration | 2027-02-15 | 2027-05-31 | [#7](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/7) |
 | 05-010 | Fullchip Floorplan & I/O Planning | 2027-06-01 | 2027-06-15 | [#12](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/12) |
-| 05-020 | ReRAM Array Layout | 2027-06-01 | 2027-07-15 | [#13](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/13) |
-| 05-030 | Peripheral Circuit Layout | 2027-06-01 | 2027-07-31 | [#14](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/14) |
-| 05-040 | Digital Implementation & Fullchip Assembly | 2027-06-16 | 2027-08-15 | [#15](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/15) |
-| 05-050 | Physical Verification | 2027-06-16 | 2027-08-31 | [#16](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/16) |
-| 05-060 | Post-Layout Verification & Sign-off | 2027-07-16 | 2027-08-31 | [#17](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/17) |
+| 05-020 | Peripheral Circuit Layout | 2027-06-01 | 2027-07-31 | [#14](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/14) |
+| 05-030 | Digital Implementation & Fullchip Assembly | 2027-06-16 | 2027-08-15 | [#15](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/15) |
+| 05-040 | Physical Verification | 2027-06-16 | 2027-08-31 | [#16](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/16) |
+| 05-050 | Post-Layout Verification & Sign-off | 2027-07-16 | 2027-08-31 | [#17](https://github.com/sdsl-public/skywater-reram-mpw-dashboard/issues/17) |
 
-사용자 요청으로 03단계에 My Chip을 추가하고 기존 03·04단계를 04·05단계로 옮겼습니다. 이전 `03-010`, `03-020`, `03-040`은 `04-010`, `04-020`, `04-030`이 되었고, 이전 `04-010`~`04-060`은 `05-010`~`05-060`이 되었습니다. `02-030`은 AI 환경 구축에 다시 배정했습니다.
+사용자 요청으로 03단계에 My Chip을 추가하고 기존 03·04단계를 04·05단계로 옮겼습니다. 이전 `03-010`, `03-020`, `03-040`은 `04-010`, `04-020`, `04-030`이 되었고, 이전 `04-010`은 `05-010`, 이전 `04-030`~`04-060`은 `05-020`~`05-050`이 되었습니다. `02-030`은 AI 환경 구축에 다시 배정했습니다.
 
-현황판에서 제외한 업무(Issue는 보존하고 `dashboard` 라벨만 제거): 01-020 (#1), 이전 02-030 (#9), 02-040 (#10), 02-050 (#11), 이전 03-030 (#6).
+현황판에서 제외한 업무(Issue는 보존하고 `dashboard` 라벨만 제거): 01-020 (#1), 이전 02-030 (#9), 02-040 (#10), 02-050 (#11), 이전 03-030 (#6), 이전 04-020 ReRAM Array Layout (#13).
 
 ## 이전 번호표 — 2026-10-29
 
@@ -114,7 +113,7 @@ PDK 확보·승인 버전·사용 조건 확인은 EDA 설치와 병행합니다
 5. 제목은 `[TASK] 02-060 업무명` 형식을 권장합니다. 제목과 업무 번호 필드를 모두 사용하면 두 값이 같아야 합니다.
 6. 관리자가 공개 내용을 확인한 뒤 `dashboard` 라벨을 붙이면 대시보드에 게시됩니다.
 
-2026-12-31 기준으로 끝에 추가할 다음 번호는 **`01-030`, `02-060`, `03-030`, `04-040`, `05-070`**입니다.
+2026-12-31 기준으로 끝에 추가할 다음 번호는 **`01-030`, `02-060`, `03-030`, `04-040`, `05-060`**입니다.
 
 중간에 미사용 정수 번호가 남지 않거나 999를 넘게 되면 임의로 중복 번호나 네 자리 번호를 만들지 않습니다. 관리자와 별도 표시 순서 도입 또는 번호 체계 조정을 먼저 검토합니다.
 
